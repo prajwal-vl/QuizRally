@@ -57,10 +57,20 @@ async function generateQuestions(request,env){
  const timeout=setTimeout(()=>controller.abort(),35000);
  let received=false;
  try{
-  const response=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+  const headers={Authorization:'Bearer '+env.GROQ_API_KEY,'Content-Type':'application/json'};
+  const catalog=await fetch('https://api.groq.com/openai/v1/models',{headers,redirect:'manual',signal:controller.signal});
+  const models=catalog.ok?(await catalog.json()).data:[];
+  const available=models.filter(m=>m.active!==false).map(m=>m.id);
+  const preferred=['llama-3.3-70b-versatile','llama-3.1-8b-instant','openai/gpt-oss-20b','openai/gpt-oss-120b','qwen/qwen3-32b'];
+  const model=preferred.find(id=>available.includes(id))||available.find(id=>/llama|gpt-oss|qwen|kimi|gemma/i.test(id)&&!/guard|safety|embed/i.test(id));
+  if(catalog.ok&&!model){
+   console.error('No supported quiz model',available.filter(id=>/^[a-z0-9.\/_-]{1,70}$/i.test(id)).slice(0,20).join(','));
+   return json({error:'No compatible Groq model is available.'},503);
+  }
+  const response=!catalog.ok?catalog:await fetch('https://api.groq.com/openai/v1/chat/completions',{
    method:'POST',redirect:'manual',signal:controller.signal,
-   headers:{Authorization:'Bearer '+env.GROQ_API_KEY,'Content-Type':'application/json'},
-   body:JSON.stringify({model:'llama-3.3-70b-versatile',temperature:extract?0:0.4,max_completion_tokens:4096,
+   headers,
+   body:JSON.stringify({model,temperature:extract?0:0.4,max_completion_tokens:4096,
     response_format:{type:'json_object'},messages:[{role:'system',content:instructions},{role:'user',content:data.text}]})
   });
   if(!response.ok){
