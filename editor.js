@@ -13,7 +13,11 @@ function parseQuestions(source){
  for(const m of keyText.matchAll(/(?:^|[,;\n]|\s)(\d+)\s*[.):=-]\s*(.*?)(?=\s+\d+\s*[.):=-]|[,;\n]|$)/gm))keys.set(Number(m[1]),m[2].trim());
  const items=[];let current=null,part='prompt';
  const start=(prompt,number)=>{current={prompt,number,options:[],answer:''};items.push(current);part='prompt'};
- const lines=body.replace(/\s+(?=(?:[A-H][.)]|\([A-H]\))\s+)/gi,'\n').replace(/\s+(?=(?:correct\s+answer|answer|ans)\s*[:=])/gi,'\n').split('\n');
+ // A name such as "B) D. Gukesh" starts with an initial, not another option.
+ const lines=body.replace(/[ \t]+(?=(?:[A-H][.)]|\([A-H]\))\s+)/gi,(space,offset,text)=>{
+  const previous=text.slice(Math.max(0,offset-4),offset);
+  return /(?:^|\s)(?:[A-H][.)]|\([A-H]\))$/i.test(previous)?space:'\n';
+ }).replace(/\s+(?=(?:correct\s+answer|answer|ans)\s*[:=])/gi,'\n').split('\n');
  for(let line of lines){
  line=line.trim();if(!line)continue;
  const numbered=line.match(/^(?:(?:question|q)\s*\.?\s*)?(\d+)\s*[.):\-]\s*(.*)$/i);
