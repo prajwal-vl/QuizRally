@@ -1,0 +1,91 @@
+/* A repeating layer provides the small stickers. The larger characters float independently. */
+html.home {
+  background: linear-gradient(#f6dce2bb,#e8d9f0bb),url('/sticker-repeat.webp') center/340px auto,#dbc5d0;
+}
+body {isolation:isolate}
+.stickerSky {
+  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+}
+.stickerSky::before {
+  content:"";position:absolute;inset:-18px;background:url('/sticker-repeat.webp') center/420px auto repeat;
+  opacity:.42;animation:stickerDrift 19s ease-in-out infinite alternate;
+}
+.stickerSky i {
+  display:block;position:absolute;left:var(--x);top:var(--y);
+  width:clamp(28px,var(--size),106px);aspect-ratio:1;
+  background:url('/sticker-sheet.webp') var(--sprite) / 600% 400% no-repeat;
+  filter:drop-shadow(0 5px 3px #39254f42);
+  animation:stickerFloat var(--speed) ease-in-out var(--delay) infinite alternate;
+}
+.home body {
+  position:relative;
+  background:radial-gradient(ellipse at 47% 51%,#93566c 0%,transparent 48%),
+    radial-gradient(ellipse at 18% 35%,#c26f7f,transparent 57%),
+    linear-gradient(125deg,#9694c1,#966681 51%,#514069 87%);
+}
+.home .stickerSky {position:absolute;border-radius:inherit}
+.home .stickerSky::before {mask-image:radial-gradient(ellipse 36% 40% at 50% 50%,#0002 18%,black 100%)}
+.homePanel h1,.homePanel>.introCopy {text-shadow:0 2px 10px #4a264daa}
+body.inRound .stickerSky {opacity:.45}
+@keyframes stickerDrift {from{transform:translate(-5px,-5px)}to{transform:translate(8px,7px)}}
+@keyframes stickerFloat {
+  from{transform:translate(-50%,-50%) translateY(-5px) rotate(var(--tilt))}
+  to{transform:translate(-50%,-50%) translate(4px,6px) rotate(calc(var(--tilt) + 8deg))}
+}
+@media(max-width:700px){
+  .stickerSky::before{background-size:290px auto}
+  .home .stickerSky::before{mask-image:radial-gradient(ellipse 55% 39% at 50% 50%,#0002 12%,black 100%)}
+  .stickerSky i{width:clamp(24px,var(--size),50px)}
+  .stickerSky .side{left:var(--edge)}
+}
+@media(prefers-reduced-motion:reduce){
+  .stickerSky i,.stickerSky::before{animation:none}
+  .stickerSky i{transform:translate(-50%,-50%) rotate(var(--tilt))}
+}
+
+/* The lobby uses light and color as its backdrop. */
+html:not(.home) body:has(#publicHome),
+body:has(#publicHome) #standingsStage:not([hidden]){
+  background:radial-gradient(ellipse at 15% 0%,#ad97c4,transparent 56%),
+    radial-gradient(ellipse at 88% 90%,#80628e,transparent 55%),linear-gradient(145deg,#766589,#49415f);
+}
+html:not(.home) body:has(#publicHome)>.stickerSky,
+.home .stickerSky::before,
+body:has(:is(#quizEditor,#lobbyDesk)[open])>.stickerSky{display:none}
+
+:is(#quizEditor,#lobbyDesk){
+  --glass-line:rgba(255,255,255,.8);
+  width:min(610px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;
+  padding:clamp(16px,3.5vw,32px);color:#262138;
+  background:radial-gradient(ellipse at top right,#d1c6ffcc,transparent 52%),
+    linear-gradient(135deg,#fffaf8ee,#f4edffd9 70%,#e6e2fae8);
+  border:1px solid var(--glass-line);border-radius:24px;
+  box-shadow:inset 0 1px 1px white,0 20px 66px #21153055;
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+}
+:is(#quizEditor,#lobbyDesk)::backdrop{background:#2720385c;backdrop-filter:blur(8px)}
+.glassHeading{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.glassHeading h2{font:670 clamp(24px,4vw,36px)/1.15 var(--rally-type);letter-spacing:-.055em;margin:0}
+.glassDeck{position:relative;display:block;width:50px;height:52px;flex:none}
+.glassDeck::before,.glassDeck::after{content:"";position:absolute;width:29px;height:37px;border-radius:8px;border:1.5px solid #fffc;box-shadow:0 4px 9px #57417d38}
+.glassDeck::before{top:2px;left:6px;transform:rotate(-20deg);background:linear-gradient(145deg,#ffbdba,#b99aea)}
+.glassDeck::after{top:9px;left:17px;transform:rotate(10deg);background:radial-gradient(circle at 50% 44%,#fff 0 4px,transparent 5px),linear-gradient(145deg,#ac9afbdf,#674ba4ed)}
+#quizEditor .editorTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#4e3d7710;border:1px solid #ffffffa6;border-radius:14px;padding:4px;margin:0 0 16px}
+#quizEditor .editorTabs button{background:transparent;border:0;border-radius:10px;min-height:38px;color:#514661}
+#quizEditor .editorTabs [aria-pressed=true]{background:#fffffff0;color:#422e70;box-shadow:0 2px 7px #49375924}
+#quizEditor section:not([hidden]),#lobbyDesk .deskCard{padding:clamp(12px,2vw,20px);background:#ffffff70;border:1px solid var(--glass-line);border-radius:16px}
+#quizEditor label{font-weight:650;color:#453953;margin:7px 0 4px}
+#quizEditor :is(input,textarea){background:#ffffffd6;color:#2e253a;border:1px solid #c9bfd4;border-radius:10px;box-shadow:inset 0 1px 2px #45305e09;padding:8px 10px}
+#quizEditor :is(input,textarea,button):focus-visible,#lobbyDesk button:focus-visible{outline:3px solid #7854aa;outline-offset:2px}
+#quizEditor button,#lobbyDesk button{border-color:#bdb1ce;border-radius:10px;color:#3e3151}
+#quizEditor form[method=dialog]{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:16px}
+#quizEditor #saveQuiz,#lobbyDesk #newLobby{background:linear-gradient(120deg,#69508f,#4d387d);color:#fff;border:1px solid #59428b;box-shadow:0 3px 9px #5b468233;padding:10px 18px;margin:0}
+#lobbyDesk .deskCard{margin:10px 0}
+#quizEditor #editStatus:empty,#lobbyDesk #deskStatus:empty{display:none}
+@media(max-height:650px){.glassHeading{margin-bottom:6px}.glassDeck{transform:scale(.76);margin-block:-5px}#quizEditor .editorTabs{margin-bottom:6px}#quizEditor section:not([hidden]){padding:8px}#quizEditor form[method=dialog]{margin-top:7px}}
+#deleteDialog{width:min(420px,94vw);padding:22px;background:#fff8fd;color:#34273a;border:1px solid white;border-radius:18px}#deleteDialog::backdrop{background:#261d3270}#deleteDialog form{display:flex;justify-content:flex-end;gap:8px}#confirmDelete{background:#8b2648;color:white;border-color:#8b2648}#lobbyDesk .deleteAction{color:#822347;border-color:#bd8f9f}#deleteError:empty{display:none}
+.aiFields{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:10px}
+.aiFields label{min-width:0}
+#quizEditor :is(#aiGenerate,#aiExtract){background:#544181;color:white;margin-top:8px;padding:9px 14px}
+#aiStatus:empty{display:none}
+#aiStatus{color:#543076;font-weight:600}

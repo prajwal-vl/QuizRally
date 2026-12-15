@@ -1,0 +1,263 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz Rally</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2e9;color:#172e2a;font-family:system-ui,sans-serif}main,header,footer{max-width:1100px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #bdbfb2}header strong{font: bold 29px Georgia}header strong i{color:#cc542e}button,input{font:inherit}button{cursor:pointer;font-weight:650;border:1px solid #a7b5a8;border-radius:8px;padding:10px 18px;background:transparent;color:inherit}button:hover{filter:brightness(.92)}button:disabled{opacity:.55;cursor:default}main{padding-top:30px}.hero{position:relative;overflow:hidden;border-radius:16px;background:#193f36;color:#fffaf0;padding:38px 42px}.hero:after{content:'';position:absolute;right:-48px;top:-60px;width:350px;height:350px;border-radius:50%;background:repeating-conic-gradient(from 10deg,#f4a03c 0deg 4deg,transparent 4deg 15deg);mask-image:radial-gradient(circle,transparent 0 39%,black 39.5% 60%,transparent 60.5%);opacity:.88}.hero>*{position:relative;z-index:1}.kicker{font:700 13px/1.5 monospace;letter-spacing:.12em;text-transform:uppercase;color:#ffd09a}h1{font:normal clamp(48px,7vw,80px)/.94 Georgia,serif;margin:16px 0 24px;letter-spacing:-.055em}h1 em{color:#ffd9a3}.stats{display:flex;gap:22px;flex-wrap:wrap;font-size:15px}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-top:20px}.card{background:#fffef9;border:1px solid #cbd0c2;border-radius:14px;padding:26px}h2{font:normal 30px/1.1 Georgia;margin:0 0 12px}p{line-height:1.5;color:#51645c;margin:8px 0 18px}label{display:block;font-weight:600;margin:14px 0 6px}input{width:100%;padding:13px;border-radius:7px;border:1px solid #9aa698;background:#fff}button.primary{background:#d96335;color:#211d14;border-color:#d96335;padding:13px 24px;margin-top:12px}.share{display:flex;gap:14px;align-items:center;margin-top:22px;border-top:1px solid #d8dcce;padding-top:18px}.share img{width:86px;height:86px}.share strong{display:block;margin-bottom:8px}.share button{font-size:14px;padding:6px 10px}.boardtop{display:flex;align-items:baseline;justify-content:space-between}.count,.tag{font:600 14px monospace;color:#5a7063}.empty{padding:28px 16px;border:1px dashed #bbcabd;border-radius:9px;text-align:center}.row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #dde2d8}.row strong{margin-left:auto}.row span{overflow-wrap:anywhere}.choices{display:grid;gap:8px}.choices button{text-align:left;background:#f5f6ee}.timer{font:700 22px monospace;color:#9b421e;float:right}progress{width:100%;accent-color:#cc622e;margin:10px 0 16px}.notice{color:#933e23}dialog{width:min(380px,95vw);border:1px solid #9baa9f;border-radius:12px;padding:25px}dialog::backdrop{background:#172e2a88}footer{font:14px monospace;color:#68776a}button:focus-visible,input:focus-visible{outline:3px solid #437da2;outline-offset:2px}@media(max-width:700px){.grid{grid-template-columns:1fr}.hero{padding:26px}.hero:after{right:-180px;opacity:.4}main,header{padding:16px}.card{padding:20px}.stats{gap:12px}}
+.verdict{margin-top:16px}.change{color:#24533b;align-self:center;font-weight:650}.revealing .share{display:none}.row{align-items:center}.revealing .row{min-height:48px}#zoomQr{padding:0;cursor:zoom-in;line-height:0;background:white;flex-shrink:0}#zoomQr img{display:block;border-radius:7px}
+#largeQr{width:fit-content;max-width:96vw;text-align:center;padding:clamp(12px,3vmin,28px)}
+#largeQr img{display:block;width:min(82vw,68vh,740px);width:min(82vw,68dvh,740px);height:auto;margin:0 auto 12px}
+#quizEditor{width:min(650px,96vw);max-height:92dvh}#quizEditor textarea{width:100%;font:inherit;padding:10px;border:1px solid #9aa698;border-radius:7px;resize:vertical}#quizEditor details{margin:14px 0;padding:12px;border:1px solid #bdbfb2;border-radius:7px}summary{cursor:pointer}.editorNav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}#displayTitle{overflow-wrap:anywhere}.hero #displayTitle{max-width:82%}
+html,body{height:100%;margin:0}
+body{height:100dvh;display:flex;flex-direction:column}
+header,main{width:100%;margin:0 auto}header{padding:8px 20px}header strong{font-size:24px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 20px;gap:10px}
+footer{display:none}.hero{flex:none;padding:14px 22px}.hero h1{font-size:clamp(1.6rem,4vw,3.5rem);line-height:1.04;margin:4px 0 8px}.hero br{display:none}.hero em:before{content:' '}.hero .stats{gap:4px 14px}.hero:after{width:230px;height:230px}
+.grid{flex:1;min-height:0;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);margin:0;gap:12px}
+.card{min-width:0;min-height:0;padding:clamp(12px,2vw,22px);display:flex;flex-direction:column;gap:6px}
+#playFrame{min-height:0;flex:1;overflow:hidden}#play{height:100%;column-width:var(--page-width,100vw);column-gap:16px;column-fill:auto;overflow-wrap:anywhere}
+#play h2{font-size:clamp(1.28rem,2.6vw,1.8rem);line-height:1.15}#play p{margin:6px 0 10px}.choices{display:block}.choices button{display:block;width:100%;margin:5px 0;break-inside:avoid;padding:9px 12px}.share{padding-top:8px;margin:0;gap:10px}.share img{width:64px;height:64px}
+body.inRound .share{display:none}.row,.revealing .row{height:46px;min-height:0;gap:8px;padding:4px 0}.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row small,.row strong{flex:none}#board{flex:1;min-height:0;overflow:hidden}.boardtop h2{font-size:1.45rem}
+.choices button{max-width:100%;overflow-wrap:anywhere}#mobileResult{overflow-wrap:anywhere;max-height:3.2em;overflow:hidden}.pages,.switch{display:flex;align-items:center;justify-content:space-between;gap:8px}.pages button,.switch button{padding:6px 12px}.pages[hidden],.switch,#mobileResult{display:none}
+@media(max-width:700px){
+ header{padding:6px 12px}main{padding:8px;gap:6px}.hero{padding:8px 12px}.hero h1{font-size:1.45rem;margin:0 0 3px}.hero .kicker{display:none}.stats{font-size:.81rem}.hero:after{display:none}.hero #displayTitle{max-width:100%}
+ .switch{display:flex;justify-content:flex-start}.switch [aria-pressed=true]{background:#193f36;color:white}.grid{grid-template-columns:minmax(0,1fr)}.rankCard{display:none}.showRanks .gameCard{display:none}.showRanks .rankCard{display:flex}.revealing #mobileResult{display:block;font-weight:650;color:#24533b}.inRound .stats{display:none}
+}
+@media(max-height:550px){.hero{padding:5px 12px}.hero .kicker,.hero .stats{display:none}.hero h1{font-size:1.3rem;margin:0}header{padding:4px 12px}main{padding:5px 10px;gap:4px}.card{padding:8px}.share img{width:42px;height:42px}.share strong{margin:0}.share{padding-top:3px}}
+.editorTabs{display:flex;gap:6px;margin:10px 0}.editorTabs [aria-pressed=true]{background:#193f36;color:white}
+#quizEditor{max-height:96dvh;padding:clamp(10px,2vh,22px)}#quizEditor label{margin:6px 0 2px}#quizEditor input,#quizEditor textarea{padding:6px 9px}#quizEditor textarea{resize:none}#quizEditor .editorNav{margin:4px 0}#quizEditor button{padding:6px 10px}#quizEditor #editStatus:empty{display:none}
+#quizEditor #promptField{height:3.2em}#quizEditor #optionField{height:5em}#quizEditor p{margin:5px 0}
+@media(max-height:530px) and (min-width:560px){#questionsSection:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}#questionsSection .editorNav{grid-column:1/-1}#questionsSection label[for=optionField]{grid-column:2;grid-row:2}#questionsSection #promptField,#questionsSection #optionField{grid-row:3}}
+.entrySwitch{display:block;margin-top:12px}.entrySwitch[aria-checked=true]{background:#193f36;color:white}@media(max-width:480px){header button{padding:7px 8px;font-size:14px}header strong{font-size:20px}}
+
+.hero .heroArt{position:absolute;inset:0 1.2rem 0 auto;width:112px;pointer-events:none;z-index:0}
+.heroArt .spark{position:absolute;top:16%;left:0;font-size:24px;transform:rotate(-12deg)}
+.pencil,.book{display:block;position:absolute;border:3px solid #27352e}
+.pencil{width:32px;height:76px;right:21px;top:50%;transform:translateY(-57%) rotate(22deg);border-radius:10px 10px 3px 3px;background:linear-gradient(to bottom,#fd9fa2 0 17%,#29463e 17% 21%,#d7e6ce 21% 30%,#29463e 30% 34%,transparent 34%),linear-gradient(90deg,#ffc84d 0 70%,#ed9c38 70%);box-shadow:3px 3px #254739}
+.pencil:after{content:'';position:absolute;top:100%;left:-3px;width:32px;height:23px;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(#eac09b 0 61%,#27352e 62%)}
+.smile{display:block;position:absolute;width:12px;height:7px;border:2px solid #29382f;border-top:0;border-radius:0 0 12px 12px;top:65%;left:50%;transform:translateX(-50%)}
+.smile:before,.smile:after{content:'';position:absolute;bottom:9px;width:3px;height:5px;background:#29382f;border-radius:50%}.smile:before{left:-2px}.smile:after{right:-2px}
+#playFrame{position:relative}.bookScene{position:absolute;bottom:7px;left:50%;width:190px;height:93px;transform:translateX(-50%);pointer-events:none}
+.bookScene .book{top:11px;left:62px;width:64px;height:68px;border-radius:6px 11px 8px 6px;background:linear-gradient(90deg,#e48466 0 14%,#f5a68a 14%);transform:rotate(-10deg);box-shadow:inset 0 -6px #fff2d2,2px 3px #27352e}
+.book .smile{top:49%;width:18px;height:9px}.book:before,.book:after{content:'';position:absolute;top:100%;height:10px;width:10px;border:solid #27352e;border-width:0 0 4px 3px;border-radius:0 0 3px 4px}.book:before{left:9px}.book:after{right:8px}
+.idea,.star{position:absolute;font-size:24px;transform:rotate(-15deg)}.idea{left:20px;top:24px}.star{right:17px;top:2px;font-size:19px;transform:rotate(12deg)}.trophy{display:block;font-size:28px;margin-bottom:4px}
+@media(min-width:701px){.hero{padding-right:142px}.hero #displayTitle{max-width:100%}}
+@media(max-width:700px),(max-height:550px){.hero .heroArt{width:28px;right:10px}.heroArt .pencil{display:none}.heroArt .spark{top:4px;font-size:19px}.hero{padding-right:42px}}
+
+@media(max-width:365px){header{padding-inline:4px}header button{padding-inline:4px}main{padding-inline:4px}}
+
+#lobbyDesk{width:min(600px,94vw);max-height:88dvh}.deskCard{padding:12px 0;border-top:1px solid #ccd6c9}.deskCard h3{margin:0}.deskCard button{margin:2px;padding:6px 10px}
+#standingsStage:not([hidden]){position:fixed;inset:50px 0 0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#54377e,#181631 80%);color:#fffaeb;padding:12px;overflow:auto}
+.stageInner{width:min(620px,100%);margin:auto}.stageMeta,.stageRow{display:flex;align-items:center;justify-content:space-between;gap:8px}.stageMeta{font:600 .9rem monospace;color:#ffe1a0}
+#stageTitle{font-size:clamp(1.8rem,6vw,3.8rem);margin:10px 0}#stageFeedback{color:#e7f1ee;margin:8px 0;overflow-wrap:anywhere;max-height:20vh;overflow:auto}.stageRow{background:#fffaf0;color:#24392e;border-radius:9px;margin:6px 0;padding:clamp(5px,1.5vh,14px) 12px}.stageRow strong{margin-right:auto;min-width:0;overflow-wrap:anywhere}.stageRow b,.stageRow small{flex:none}.stageRow:first-child{background:#ffe5a4}
+@media(max-width:580px){header{gap:4px}header strong{font-size:16px}header button{padding:5px;font-size:12px}#standingsStage:not([hidden]){inset-block-start:42px}}
+.homeBrand{color:inherit;text-decoration:none}#publicHome{display:none}.home main{display:none}.home #publicHome{display:flex;align-items:safe center;flex:1;overflow:auto;padding:clamp(8px,3vw,36px);min-height:0}
+.homePanel{margin:auto;max-width:940px;width:100%;display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.homeJoin,.homeCreate{border-radius:16px;padding:clamp(16px,4vw,42px)}.homeJoin{background:#fffaf0}.homeJoin h1{font-size:clamp(2rem,6vw,4.3rem);margin:0}.homeJoin input{letter-spacing:.15em;font:600 24px monospace}.homeCreate{background:#263e39;color:#fff7e0;border:1px solid #8aab98}.homeCreate p{color:#e1ede6}.homeCreate .deviceNote{font-size:14px;margin-top:15px}.homeCreate button{margin:4px 0}.home #homeMessage{color:#973915}#publicCode{letter-spacing:.08em;font-family:monospace}
+@media(max-width:700px){.homePanel{grid-template-columns:1fr;gap:8px}.homeJoin,.homeCreate{padding:14px}.homePanel p{margin:6px 0 10px}.homeCreate h2{font-size:24px}}
+
+:root{--ink:#243f38;--paper:#fffcf6;--mint:#deefe4;--accent:#265e4d;--edge:#bbcfc2;--shade:0 4px 0 #66856d16}
+body{background:#f7f5e9 url('/doodles.png') repeat;background-size:520px auto;color:var(--ink)}
+header{color:var(--ink);border-color:#bdd3c6;background:#fafbf3f2;border-radius:0 0 15px 15px}header strong i{color:#dc885e}
+.hero,.homeCreate{background:var(--mint);color:var(--ink);border:1px solid var(--edge);box-shadow:var(--shade)}
+.hero:after{opacity:.23;background:repeating-conic-gradient(#8bb79d 0deg 4deg,transparent 4deg 15deg)}.hero .kicker,.hero em{color:#3c6554}
+.homeJoin,.card,dialog{background:var(--paper);border:1px solid var(--edge);box-shadow:var(--shade)}
+.homeCreate p,.homeCreate .deviceNote,.tag,.count{color:#435e53}.homePanel h1,.homePanel h2{letter-spacing:-.035em}
+.homePanel h2{font-size:clamp(1.6rem,3vw,2.4rem)}button.primary,.entrySwitch[aria-checked=true],.switch [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible{outline-color:var(--accent)}
+#standingsStage:not([hidden]){background:#eef6ed url('/doodles.png') repeat;background-size:540px auto;color:var(--ink)}.stageInner{background:var(--paper);border:1px solid var(--edge);border-radius:18px;padding:clamp(12px,2vw,26px);box-shadow:var(--shade)}
+.stageMeta,#stageFeedback{color:#466653}.stageRow{background:#eef4ed}.stageRow:first-child{background:#fff0c4}
+.playerSticker{display:inline-grid;place-items:center;width:1.65em;height:1.65em;line-height:1;border-radius:44% 56% 50% 48%;background:#f8e6c0;border:1px solid #dccfaa;flex:none;vertical-align:middle;margin-inline-end:.18em;font-size:1.05em}
+.stageRow .playerSticker{font-size:1.2em}.row .playerSticker{overflow:visible}
+@media(max-width:700px){body{background-size:310px auto}.homePanel h2{font-size:1.5rem}.row,.stageRow{gap:5px}}
+
+body,#standingsStage:not([hidden]){background-color:#ffefd8;background-image:url('/doodles.png'),linear-gradient(125deg,#ffdfb5 3%,#fff0d8 40%,#e6f3d9 63%,#cee7c6 100%);background-size:clamp(350px,38vw,530px) auto,cover}
+body{isolation:isolate}.emojiField{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.emojiField span{position:absolute;font-size:clamp(22px,2.7vw,43px);opacity:.65}
+.homeBrand{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .35em;min-width:0;line-height:1.15}.campusName{font-size:clamp(.8rem,1.5vw,1.1rem);font-weight:600;color:#38604c}header>div{flex:none}
+@media(max-width:600px){header{align-items:center}.campusName{font-size:.76rem}.homeBrand{display:block}.homeBrand strong{display:block}.emojiField span{font-size:22px}}
+.guideLink{color:#265e4d;font-weight:600;text-underline-offset:3px}</style><link rel="stylesheet" href="/reference-theme.css"><link rel="stylesheet" href="/motion.css"><!-- rally stickers --><header><a class="homeBrand" href="/" aria-label="Quiz Rally home"><strong>Quiz Rally</strong></a><div><a class="homeNavLink" href="/dashboard">How to play</a><button id="lobbies" hidden>My quizzes</button> <button id="rename" hidden>Rename quiz</button> <button id="publicCreate" class="homeCreateAction">Create a quiz</button></div></header>
+<section id="publicHome" aria-label="Quiz Rally home"><div class="homePanel">
+<h1>Ready to play<br>Quiz Rally?</h1>
+<p class="introCopy">Enter a game code to join, or create a quiz and invite your friends.</p>
+<div class="homeJoin"><form id="codeJoin"><span class="gameIcon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-controller" viewBox="0 0 16 16">
+  <path d="M11.5 6.027a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m-1.5 1.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1m2.5-.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m-1.5 1.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1m-6.5-3h1v1h1v1h-1v1h-1v-1h-1v-1h1z"/>
+  <path d="M3.051 3.26a.5.5 0 0 1 .354-.613l1.932-.518a.5.5 0 0 1 .62.39c.655-.079 1.35-.117 2.043-.117.72 0 1.443.041 2.12.126a.5.5 0 0 1 .622-.399l1.932.518a.5.5 0 0 1 .306.729q.211.136.373.297c.408.408.78 1.05 1.095 1.772.32.733.599 1.591.805 2.466s.34 1.78.364 2.606c.024.816-.059 1.602-.328 2.21a1.42 1.42 0 0 1-1.445.83c-.636-.067-1.115-.394-1.513-.773-.245-.232-.496-.526-.739-.808-.126-.148-.25-.292-.368-.423-.728-.804-1.597-1.527-3.224-1.527s-2.496.723-3.224 1.527c-.119.131-.242.275-.368.423-.243.282-.494.575-.739.808-.398.38-.877.706-1.513.773a1.42 1.42 0 0 1-1.445-.83c-.27-.608-.352-1.395-.329-2.21.024-.826.16-1.73.365-2.606.206-.875.486-1.733.805-2.466.315-.722.687-1.364 1.094-1.772a2.3 2.3 0 0 1 .433-.335l-.028-.079zm2.036.412c-.877.185-1.469.443-1.733.708-.276.276-.587.783-.885 1.465a14 14 0 0 0-.748 2.295 12.4 12.4 0 0 0-.339 2.406c-.022.755.062 1.368.243 1.776a.42.42 0 0 0 .426.24c.327-.034.61-.199.929-.502.212-.202.4-.423.615-.674.133-.156.276-.323.44-.504C4.861 9.969 5.978 9.027 8 9.027s3.139.942 3.965 1.855c.164.181.307.348.44.504.214.251.403.472.615.674.318.303.601.468.929.503a.42.42 0 0 0 .426-.241c.18-.408.265-1.02.243-1.776a12.4 12.4 0 0 0-.339-2.406 14 14 0 0 0-.748-2.295c-.298-.682-.61-1.19-.885-1.465-.264-.265-.856-.523-1.733-.708-.85-.179-1.877-.27-2.913-.27s-2.063.091-2.913.27"/>
+</svg></span><label for="gameInput">Join a quiz</label>
+<div class="codeControls"><input id="gameInput" type="text" inputmode="numeric" pattern="[0-9]{6,15}" maxlength="15" placeholder="Game code" aria-label="Game code" required><button class="primary">Join game</button></div><p id="homeMessage" role="status"></p></form></div></div></section><main><section class="hero"><div class="heroArt" aria-hidden="true"><span class="spark">✨</span><i class="pencil"><b class="smile"></b></i></div><div class="kicker">Live quiz</div><h1 id="displayTitle" data-title="India Current Affairs">India<br><em>Current Affairs</em></h1><div class="stats"><span id="displayTotal">15 questions</span><span id="timeRule"></span><span id="scoreRule">Up to 100 pts · faster answers score more</span></div></section><nav class="switch" aria-label="Quiz views"><button id="gameTab" aria-pressed="true">Quiz</button><button id="rankTab" aria-pressed="false">Leaderboard</button></nav><div class="grid"><section class="card gameCard"><div id="playFrame"><div id="play">Connecting to the room…</div><div class="bookScene" aria-hidden="true" hidden><span class="idea">💡</span><i class="book"><b class="smile"></b></i><span class="star">🌟</span></div></div><nav id="playPages" class="pages" hidden aria-label="Question pages"><button id="playBack">Previous</button><span id="playPage"></span><button id="playNext">Next</button></nav><div class="notice" id="notice" role="status"></div><div class="share"><button type="button" id="zoomQr" aria-label="Enlarge join QR code" aria-haspopup="dialog" aria-controls="largeQr" title="Enlarge QR code"><img src="/join.svg" alt="QR code to join this quiz"></button><div><strong>Game code <b id="publicCode"></b></strong><button id="copy">Copy join link</button></div></div></section><section class="card rankCard"><div id="mobileResult"></div><div class="boardtop"><h2>Leaderboard</h2><span class="count" id="count"></span></div><div id="board"></div><nav id="rankPages" class="pages" hidden aria-label="Leaderboard pages"><button id="rankBack">Previous</button><span id="rankPage"></span><button id="rankNext">Next</button></nav></section></div></main><footer>Quiz Rally</footer>
+<dialog id="deleteDialog" aria-labelledby="deleteTitle"><h2 id="deleteTitle">Delete quiz?</h2><p id="deleteDetails"></p><form method="dialog"><button id="keepQuiz" autofocus>Keep quiz</button> <button type="button" id="confirmDelete">Delete quiz</button></form><p id="deleteError" role="status"></p></dialog>
+<dialog id="lobbyDesk" aria-labelledby="deskTitle"><div class="glassHeading"><span class="glassDeck" aria-hidden="true"></span><h2 id="deskTitle">My quizzes</h2></div><button class="primary" id="newLobby">Create lobby</button> <button id="closeDesk">Close</button><p id="deskStatus" role="status"></p><div id="deskList"></div></dialog>
+<section id="standingsStage" aria-labelledby="stageTitle" hidden><div class="stageInner"><div class="stageMeta"><span id="roundLabel"></span><strong id="stageClock"></strong></div><h2 id="stageTitle">🏆 Top players</h2><p id="stageFeedback"></p><div id="stageRows"></div></div></section>
+<dialog id="quizEditor" aria-labelledby="editorTitle">
+<div class="glassHeading"><span class="glassDeck" aria-hidden="true"></span><h2 id="editorTitle">Edit quiz</h2></div>
+<nav class="editorTabs" aria-label="Quiz editor sections"><button type="button" data-section="settings">Name</button><button type="button" data-section="import">Import / AI</button><button type="button" data-section="questions">Questions</button></nav>
+<section id="settingsSection"><label for="quizTitle">Quiz name</label><input id="quizTitle" maxlength="120" placeholder="Give your quiz a name"></section>
+<section hidden id="importSection">
+<div class="aiFields"><label>Topic<input id="aiTopic" maxlength="250" placeholder="e.g. Indian geography"></label><label>Questions<input type="number" id="aiCount" min="1" max="15" value="5"></label></div>
+<button type="button" id="aiGenerate">Generate from topic</button>
+<p>Groq receives your topic or extracted text when you choose an AI action. Check the answers before adding them.</p>
+<p>Paste your questions or choose a TXT or text-based PDF. Review the detected questions and answers before adding them to your quiz.</p><input type="file" id="sourceFile" accept=".pdf,.txt,text/plain,application/pdf" aria-label="Question file">
+<label for="sourceText">Question text</label><textarea id="sourceText" rows="6" placeholder="1. Which planet is closest to the Sun?&#10;A) Mercury&#10;B) Venus&#10;Answer: A"></textarea><button type="button" id="aiExtract">Extract questions with Groq</button>
+<p id="aiStatus" role="status"></p><div id="importReview" hidden><h3>Review import</h3><p id="reviewCount" role="status"></p><div id="reviewRows"></div><button type="button" id="acceptImport">Add reviewed questions</button> <button type="button" id="discardImport">Discard import</button></div></section><section hidden id="questionsSection">
+<div class="editorNav"><strong id="position"></strong><button id="prevQ">Previous</button><button id="nextQ">Next</button></div>
+<label for="promptField">Question</label><textarea id="promptField" rows="2"></textarea>
+<label for="optionField">Choices, one per line</label><textarea id="optionField" rows="4" placeholder="Leave blank for a typed answer"></textarea>
+<label for="durationField">Answer time (seconds)</label><input id="durationField" type="number" min="1" max="86400" step="1" required><label for="answerField">Correct answer</label><input id="answerField" placeholder="Choice letter or exact answer text">
+<div class="editorNav"><button id="addQ">Add question</button><button id="removeQ">Remove question</button></div></section>
+<p id="editStatus" role="status"></p><form method="dialog"><button type="button" class="primary" id="saveQuiz">Save quiz</button> <button>Cancel</button></form></dialog>
+<dialog id="largeQr" aria-labelledby="qrTitle">
+<h2 id="qrTitle">Scan to join the room</h2>
+<img src="/join.svg" alt="Enlarged QR code to join this quiz">
+<form method="dialog"><button autofocus>Close</button></form>
+</dialog>
+<dialog id="renameDialog" aria-labelledby="renameHeading"><form id="renameForm"><h2 id="renameHeading">Rename quiz</h2><label for="newTitle">Quiz name</label><input id="newTitle" required maxlength="120"><p id="renameError" role="status"></p><button class="primary">Save name</button> <button type="button" id="cancelRename">Cancel</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id), el=(tag,text)=>{let n=document.createElement(tag);n.textContent=text;return n};
+let rankPage=0,playPage=0,rankCapacity=1;
+let state,view='',boardView='',clockOffset=0,busy=false,loading=false;
+const lobbyCode=new URL(location.href).searchParams.get('lobby')??'main';
+const lobbyQuery=code=>'?lobby='+encodeURIComponent(code);
+const joinUrl=code=>location.origin+'/'+lobbyQuery(code);
+const playerStore=lobbyCode==='main'?'rallyPlayer':'rallyPlayer.'+lobbyCode,roomStore=lobbyCode==='main'?'rallyRoom':'rallyRoom.'+lobbyCode;
+for(const img of document.querySelectorAll('img[src="/join.svg"]'))img.src='/join.svg'+lobbyQuery(lobbyCode);
+const isHome=document.documentElement.classList.contains('home');
+let creatorKey=localStorage.getItem('rallyCreator')||'';
+let identity=localStorage.getItem(playerStore)||crypto.randomUUID();
+const notice=t=>{$('notice').textContent=t};
+async function api(route,body,code=lobbyCode){const r=await fetch('/api/'+route+lobbyQuery(code),{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Player':identity,'X-Creator':creatorKey},body:body?JSON.stringify(body):undefined,cache:'no-store'});const v=await r.json();if(!r.ok)throw Error(v.error);return v}
+function btn(text,act){let b=el('button',text);b.onclick=act;return b}
+async function action(route,body){if(busy)return;busy=true;try{await api(route,body);notice('');await sync()}catch(e){notice(e.message)}finally{busy=false}}
+const characters=['🦊','🐼','🦉','🦖','🐸','🐙','🐯','🐧','🦄','🐨','🦁','🐰','🐲','🐢','🐥','🐻'];
+function playerBadge(id){const badge=el('span',characters[id]||'');badge.className='playerSticker';badge.setAttribute('aria-hidden','true');return badge}
+function render(){let s=state;$('timeRule').textContent=s.index>=0&&!s.done?(s.answerTime/1000)+' sec for this question':'Timed questions';const managing=s.ownsRoom;$('publicCode').textContent=s.gameCode;
+if(s.title!==$('displayTitle').dataset.title){$('displayTitle').textContent=s.title;$('displayTitle').dataset.title=s.title;document.title=s.title+' · Quiz Rally'}
+$('scoreRule').textContent=s.speedScoring?'Up to 100 pts · faster answers score more':'100 pts per correct answer';
+$('displayTotal').textContent=s.total+(s.total===1?' question':' questions');
+let k=JSON.stringify([s.room,s.index,s.done,s.reveal,s.me,s.answered,s.entryOpen,managing,s.board.length>0]);if(s.done)k='done'+s.room+managing;
+const phase=[s.room,s.index,s.reveal,s.done].join('/');
+if(document.body.dataset.phase!==phase){document.body.dataset.phase=phase;setRankView(s.reveal||s.done);playPage=0;rankPage=0}
+document.body.classList.toggle('inRound',s.index>=0);
+$('mobileResult').textContent=s.reveal&&s.question?(s.result?s.result+' · '+s.earned+' pts · ':'')+'Answer: '+s.correct:'';
+if(k!==view){view=k;const p=$('play');p.replaceChildren();let add=(tag,t)=>p.append(el(tag,t));
+document.body.classList.toggle('revealing',!!s.reveal);
+if(s.index>=0&&!s.done&&!s.question){add('h2','Round in progress');add('p','Join the next lobby to see and answer questions.')}
+else if(s.reveal){
+ let timer=el('span','');timer.className='timer';timer.id='timer';p.append(timer);
+ add('div','Question '+(s.index+1)+' of '+s.total+' · Results');
+ let result=el('h2',s.result?s.result+' · '+s.earned+' pts':'Time’s up');result.className='verdict';result.setAttribute('role','status');p.append(result);
+ add('p',s.question[1]);add('strong','Correct answer: '+s.correct);
+ add('p',s.index===s.total-1?'Final standings coming up.':'Next question starts automatically.');
+}
+else if(s.done){add('h2','Final results');add('p','The round is complete. Equal scores share a rank.');if(managing)p.append(btn('Open new lobby',()=>action('reset',{room:s.room})))}
+else if(s.index<0){add('h2',managing?'Your quiz lobby':s.me?'You’re in, '+characters[s.mySticker]+' '+s.me:s.entryOpen?'Join the quiz':'Lobby entry is closed');add('p',managing?'Start when everyone has joined.':s.me?'The first question appears here when the quiz starts.':s.entryOpen?'Enter your name to take a place in the lobby.':'You can join here when entry opens.');if(managing){let b=btn('Start quiz',()=>action('start',{room:s.room}));b.disabled=!s.board.length;b.className='primary';p.append(b,document.createTextNode(' '),btn('Edit quiz',openEditor));
+ const entry=btn('Allow new players: '+(s.entryOpen?'On':'Off'),()=>action('entry',{room:s.room,open:!s.entryOpen}));
+ entry.setAttribute('role','switch');entry.setAttribute('aria-checked',String(s.entryOpen));entry.className='entrySwitch';p.append(entry)}
+else if(!s.me&&s.entryOpen){let f=el('form',''),l=el('label','Your name'),i=el('input',''),b=el('button','Join lobby');i.id='name';i.maxLength=30;i.required=true;i.placeholder='Enter your name';l.htmlFor=i.id;b.className='primary';f.append(l,i,b);f.onsubmit=e=>{e.preventDefault();localStorage.setItem(playerStore,identity);action('join',{name:i.value})};p.append(f)}}
+else{let t=el('span','');t.id='timer';t.className='timer';p.append(t);add('div','Question '+(s.index+1)+' of '+s.total+' · '+s.question[0]+(s.me?' · '+characters[s.mySticker]+' '+s.me:''));let bar=el('progress','');bar.id='bar';bar.max=s.answerTime;p.append(bar);add('h2',s.question[1]);let options=el('div','');options.className='choices';s.question[2].forEach((v,i)=>{let b=btn(String.fromCharCode(65+i)+'.  '+v,()=>action('answer',{room:s.room,q:s.index,choice:i}));b.disabled=!s.me||s.answered;options.append(b)});if(!s.question[2].length&&s.me&&!s.answered){const form=el('form',''),field=el('input','');field.placeholder='Type your answer';field.setAttribute('aria-label','Your answer');field.required=true;field.maxLength=1000;form.append(field,el('button','Submit answer'));form.onsubmit=e=>{e.preventDefault();action('answer',{room:s.room,q:s.index,choice:field.value})};options.append(form)}p.append(options);add('p',s.answered?'Answer locked.':!s.me?'Watching the round.':'Answer before time runs out.')}
+}
+const board=$('board'),nav=$('rankPages');
+const space=board.clientHeight+(nav.hidden?0:nav.offsetHeight+6);
+const allFit=s.board.length*46<=space;
+nav.hidden=allFit||!space;
+rankCapacity=Math.max(1,Math.floor(board.clientHeight/46));
+const rankCount=Math.max(1,Math.ceil(s.board.length/rankCapacity));
+rankPage=Math.min(rankPage,rankCount-1);
+$('rankPage').textContent=(rankPage+1)+' / '+rankCount;
+$('rankBack').disabled=!rankPage;$('rankNext').disabled=rankPage>=rankCount-1;
+let key=JSON.stringify([rankPage,rankCapacity,s.board,s.reveal,s.reveal?s.index:0]);if(boardView!==key){boardView=key;$('count').textContent=s.board.length+' joined';let b=$('board');
+const oldPositions=new Map(Array.from(b.children,row=>[row.dataset.player,row.getBoundingClientRect().top]));
+b.replaceChildren();if(!s.board.length){let n=el('p','The first participant to join will appear here.');n.className='empty';const trophy=el('span','🏆');trophy.className='trophy';trophy.setAttribute('aria-hidden','true');n.prepend(trophy);b.append(n)}let previousRanks=new Map(),priorRank=0,priorScore=-1;
+[...s.board].sort((a,b)=>(b.score-b.gained)-(a.score-a.gained)).forEach((r,i)=>{let score=r.score-r.gained;if(score!==priorScore)priorRank=i+1;priorScore=score;previousRanks.set(r.name,priorRank)});
+let rank=0,prev=-1;s.board.forEach((r,i)=>{if(r.score!==prev)rank=i+1;prev=r.score;if(i<rankPage*rankCapacity||i>=(rankPage+1)*rankCapacity)return;let row=el('div','');row.className='row';row.append(el('small','#'+rank),playerBadge(r.sticker),el('span',r.name),el('strong',r.score+' pts'));row.dataset.player=r.name;
+if(s.reveal){let move=previousRanks.get(r.name)-rank;if(move||r.gained){let change=el('small',[move?(move>0?'▲ ':'▼ ')+Math.abs(move):'',r.gained?'+'+r.gained+' pts':''].filter(Boolean).join(' · '));change.className='change';row.append(change)}}
+b.append(row);
+if(s.reveal && !matchMedia('(prefers-reduced-motion: reduce)').matches && row.animate){
+ const dy=oldPositions.has(r.name)?oldPositions.get(r.name)-row.getBoundingClientRect().top:0;
+ row.animate([{transform:'translateY('+dy+'px)',backgroundColor:r.gained?'#d5eecc':'transparent'},{transform:'translateY(0)',backgroundColor:'transparent'}],{duration:850,easing:'ease-out'});
+}})}
+$('lobbies').hidden=!managing;$('rename').hidden=!managing;updateStage(s);fitPlay();tick()}
+function setRankView(show){
+ document.body.classList.toggle('showRanks',!!show);
+ $('gameTab').setAttribute('aria-pressed',String(!show));$('rankTab').setAttribute('aria-pressed',String(!!show));
+}
+function fitPlay(){
+ const frame=$('playFrame'),play=$('play'),nav=$('playPages'),w=frame.clientWidth;
+ if(!w)return;
+ play.style.setProperty('--page-width',w+'px');
+ nav.hidden=true;
+ if(play.scrollWidth>w+1)nav.hidden=false;
+ const count=Math.max(1,Math.ceil((play.scrollWidth+16)/(w+16)-0.001));
+ playPage=Math.max(0,Math.min(playPage,count-1));frame.scrollLeft=playPage*(w+16);
+ const scene=frame.querySelector('.bookScene'),last=play.lastElementChild;
+ scene.hidden=!(state?.index<0 && count===1 && last && w>=230 && frame.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom>=112);
+ $('playPage').textContent=(playPage+1)+' / '+count;$('playBack').disabled=!playPage;$('playNext').disabled=playPage>=count-1;
+}
+$('playBack').onclick=()=>{playPage--;fitPlay()};$('playNext').onclick=()=>{playPage++;fitPlay()};
+$('rankBack').onclick=()=>{rankPage--;render()};$('rankNext').onclick=()=>{rankPage++;render()};
+$('gameTab').onclick=()=>{setRankView(false);if(state)render()};$('rankTab').onclick=()=>{setRankView(true);if(state)render()};
+window.addEventListener('resize',()=>{if(state)render()});
+let stageKey='';
+function updateStage(s){
+ const stage=$('standingsStage');stage.hidden=!s.reveal;
+ if(!s.reveal){stageKey='';return}
+ const key=JSON.stringify([s.room,s.index,s.board,s.result]);if(stageKey===key)return;stageKey=key;
+ $('roundLabel').textContent='After question '+(s.index+1)+' of '+s.total;
+ $('stageFeedback').textContent=[s.result?s.result+' · '+s.earned+' pts':'',s.correct?'Correct answer: '+s.correct:''].filter(Boolean).join(' · ');
+ const rows=$('stageRows');rows.replaceChildren();
+ const previous=[...s.board].sort((a,b)=>(b.score-b.gained)-(a.score-a.gained)||a.name.localeCompare(b.name));
+ let last=-1,rank=0;
+ s.board.slice(0,5).forEach((r,i)=>{
+ if(r.score!==last)rank=i+1;last=r.score;
+ const beforeScore=r.score-r.gained,oldRank=previous.findIndex(p=>p.score-p.gained===beforeScore)+1;
+ const oldPosition=previous.findIndex(p=>p.name===r.name),shift=oldRank-rank;
+ const line=el('div','');line.className='stageRow';line.append(el('b',rank<=3?['🥇','🥈','🥉'][rank-1]:'#'+rank),playerBadge(r.sticker),el('strong',r.name),el('small',shift>0?'▲ '+shift:shift<0?'▼ '+(-shift):'–'),el('b',r.score+' pts'));
+ rows.append(line);if(line.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)line.animate([{opacity:.25,transform:'translateY('+Math.max(-160,Math.min(160,(oldPosition-i)*line.offsetHeight))+'px)'},{opacity:1,transform:'translateY(0)'}],{duration:950,easing:'ease-out'});
+ });
+}
+function tick(){if(state?.reveal)$('stageClock').textContent=(state.index===state.total-1?'Final results':'Next question')+' in '+Math.max(0,Math.ceil((state.deadline-Date.now()-clockOffset)/1000))+'s';if(!$('timer')||!state.deadline)return;let ms=Math.max(0,state.deadline-Date.now()-clockOffset);$('timer').textContent=Math.ceil(ms/1000)+'s';if($('bar'))$('bar').value=ms}
+async function sync(){if(isHome){$('lobbies').hidden=!creatorKey;return}if(loading)return;loading=true;try{let s=await api('state');if(localStorage.getItem(roomStore)!==String(s.room)){identity=crypto.randomUUID();localStorage.setItem(playerStore,identity);localStorage.setItem(roomStore,s.room)}state=s;clockOffset=s.now-Date.now();if($('notice').textContent==='Reconnecting to the room…')notice('');render()}catch{notice('Reconnecting to the room…')}finally{loading=false}}
+let renameTarget;
+$('rename').onclick=()=>{renameTarget={room:state.room,previousTitle:state.title};$('newTitle').value=state.title;$('renameError').textContent='';$('renameDialog').showModal();$('newTitle').select()};
+$('cancelRename').onclick=()=>$('renameDialog').close();
+$('renameForm').onsubmit=async e=>{e.preventDefault();try{await api('rename',{...renameTarget,title:$('newTitle').value});$('renameDialog').close();await sync()}catch(err){$('renameError').textContent=err.message}};
+$('zoomQr').onclick=()=>{$('qrTitle').textContent=state.title+' · '+state.gameCode;$('largeQr').querySelector('img').src='/join.svg'+lobbyQuery(lobbyCode);$('largeQr').showModal()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(joinUrl(lobbyCode));$('copy').textContent='Link copied'}catch{notice(joinUrl(lobbyCode))}};
+let deletionTarget=null;
+function confirmQuizDeletion(quiz){
+ deletionTarget=quiz;
+ $('deleteDetails').textContent='Permanently delete “'+quiz.title+'” (code '+quiz.gameCode+') and its results? Its links will stop working for all players.';
+ $('deleteError').textContent='';$('deleteDialog').showModal();
+}
+$('confirmDelete').onclick=async()=>{
+ const target=deletionTarget;if(!target)return;
+ $('confirmDelete').disabled=true;$('keepQuiz').disabled=true;
+ try{
+  await api('deleteQuiz',{},target.lobby);
+  $('deleteDialog').close();
+  if(!isHome&&target.lobby===lobbyCode){location.replace('/');return}
+  $('deskStatus').textContent='Quiz deleted.';await refreshDesk();
+ }catch(e){$('deleteError').textContent=e.message}
+ finally{$('confirmDelete').disabled=false;$('keepQuiz').disabled=false}
+};
+$('deleteDialog').oncancel=e=>{if($('confirmDelete').disabled)e.preventDefault()};
+async function refreshDesk(){
+ try{const {lobbies}=await api('lobbies',{});if(!lobbies.length)$('deskStatus').textContent='Your quizzes will appear here after you create one.';if(!$('lobbyDesk').open)return;
+ const key=JSON.stringify(lobbies);if($('deskList').dataset.key===key)return;
+ $('deskList').dataset.key=key;$('deskList').replaceChildren();
+ for(const r of lobbies){const card=el('article','');card.className='deskCard';card.append(el('h3',r.title),el('p','Code '+r.gameCode+' · '+r.status+' · '+r.players+' joined · '+r.total+' questions'));
+ card.append(btn('Manage',()=>{if(!isHome&&r.lobby===lobbyCode)$('lobbyDesk').close();else location.assign(joinUrl(r.lobby))}),btn('Join QR',()=>{$('largeQr').querySelector('img').src='/join.svg'+lobbyQuery(r.lobby);$('qrTitle').textContent=r.title+' · '+r.gameCode;$('largeQr').showModal()}),btn('Copy link',async()=>{try{await navigator.clipboard.writeText(joinUrl(r.lobby));$('deskStatus').textContent='Join link copied.'}catch{$('deskStatus').textContent=joinUrl(r.lobby)}}));
+ if(r.started===null&&r.players)card.append(btn('Start quiz',async()=>{try{await api('start',{room:r.id},r.lobby);await refreshDesk()}catch(e){$('deskStatus').textContent=e.message}}));
+ if(r.creator_owned&&r.lobby!=='main'){const remove=btn('Delete quiz',()=>confirmQuizDeletion(r));remove.className='deleteAction';card.append(remove)}
+ $('deskList').append(card)}
+ }catch(e){$('deskStatus').textContent=e.message}
+}
+$('lobbies').onclick=()=>{$('lobbyDesk').showModal();refreshDesk()};
+$('publicCreate').onclick=()=>openEditor({create:true});
+$('newLobby').onclick=()=>{$('lobbyDesk').close();openEditor({create:true})};
+$('closeDesk').onclick=()=>$('lobbyDesk').close();
+setInterval(()=>{if($('lobbyDesk').open)refreshDesk()},2500);
+$('codeJoin').onsubmit=async e=>{e.preventDefault();try{const result=await api('resolve',{code:$('gameInput').value});location.assign(joinUrl(result.lobby))}catch(err){$('homeMessage').textContent=err.message}};
+if(isHome)document.title='Quiz Rally';
+sessionStorage.removeItem('rallyHostV2');
+async function pollRoom(){
+ await sync();
+ const remaining=state?.deadline?state.deadline-Date.now()-clockOffset:1500;
+ setTimeout(pollRoom,Math.max(100,Math.min(1500,remaining+30)));
+}
+if(isHome)sync();else{pollRoom();setInterval(tick,200)}
+</script><script src="/editor.js"></script></html>

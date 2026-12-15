@@ -1,0 +1,1 @@
+CREATE TABLE ai_budget (bucket TEXT PRIMARY KEY, window INTEGER NOT NULL, uses INTEGER NOT NULL);
